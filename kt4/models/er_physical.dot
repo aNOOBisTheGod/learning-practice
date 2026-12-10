@@ -1,0 +1,28 @@
+digraph ER {
+graph [rankdir=LR, nodesep=0.45, ranksep=0.85, bgcolor=white, dpi=185, pad=0.2];
+node [shape=plain,fontname="Arial",fontsize=12];
+edge [color="#496982",arrowsize=0.7];
+orders [label=<<TABLE BORDER="1" COLOR="#56778B" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#D7E9F1"><B>orders</B></TD></TR><TR><TD PORT="id" ALIGN="LEFT">id  bigint NN  PK &gt;0 </TD></TR><TR><TD PORT="number" ALIGN="LEFT">number  text NN  </TD></TR><TR><TD PORT="purpose" ALIGN="LEFT">purpose  text NN  </TD></TR><TR><TD PORT="spec_version" ALIGN="LEFT">spec_version  text NN  </TD></TR><TR><TD PORT="server_serial" ALIGN="LEFT">server_serial  text NN  </TD></TR><TR><TD ALIGN="LEFT">UQ (number)</TD></TR><TR><TD ALIGN="LEFT">UQ (server_serial)</TD></TR></TABLE>>];
+models [label=<<TABLE BORDER="1" COLOR="#56778B" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#D7E9F1"><B>models</B></TD></TR><TR><TD PORT="id" ALIGN="LEFT">id  bigint NN  PK &gt;0 </TD></TR><TR><TD PORT="kind" ALIGN="LEFT">kind  text NN  </TD></TR><TR><TD PORT="name" ALIGN="LEFT">name  text NN  </TD></TR><TR><TD ALIGN="LEFT">UQ (kind,name)</TD></TR></TABLE>>];
+spec_items:order_id:w -> orders:id:e;
+spec_items:model_id:w -> models:id:e;
+spec_items [label=<<TABLE BORDER="1" COLOR="#56778B" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#D7E9F1"><B>spec_items</B></TD></TR><TR><TD PORT="order_id" ALIGN="LEFT">order_id  bigint NN  PK FK &gt;0 </TD></TR><TR><TD PORT="model_id" ALIGN="LEFT">model_id  bigint NN  PK FK &gt;0 </TD></TR><TR><TD PORT="quantity" ALIGN="LEFT">quantity  integer NN  &gt;0 </TD></TR></TABLE>>];
+plans [label=<<TABLE BORDER="1" COLOR="#56778B" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#D7E9F1"><B>plans</B></TD></TR><TR><TD PORT="id" ALIGN="LEFT">id  bigint NN  PK &gt;0 </TD></TR><TR><TD PORT="version" ALIGN="LEFT">version  text NN  </TD></TR><TR><TD ALIGN="LEFT">UQ (version)</TD></TR></TABLE>>];
+tests [label=<<TABLE BORDER="1" COLOR="#56778B" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#D7E9F1"><B>tests</B></TD></TR><TR><TD PORT="id" ALIGN="LEFT">id  bigint NN  PK &gt;0 </TD></TR><TR><TD PORT="code" ALIGN="LEFT">code  text NN  </TD></TR><TR><TD PORT="name" ALIGN="LEFT">name  text NN  </TD></TR><TR><TD ALIGN="LEFT">UQ (code)</TD></TR></TABLE>>];
+plan_tests:plan_id:w -> plans:id:e;
+plan_tests:test_id:w -> tests:id:e;
+plan_tests [label=<<TABLE BORDER="1" COLOR="#56778B" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#D7E9F1"><B>plan_tests</B></TD></TR><TR><TD PORT="plan_id" ALIGN="LEFT">plan_id  bigint NN  PK FK &gt;0 </TD></TR><TR><TD PORT="test_id" ALIGN="LEFT">test_id  bigint NN  PK FK &gt;0 </TD></TR></TABLE>>];
+runs:order_id:w -> orders:id:e;
+runs:plan_id:w -> plans:id:e;
+runs [label=<<TABLE BORDER="1" COLOR="#56778B" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#D7E9F1"><B>runs</B></TD></TR><TR><TD PORT="id" ALIGN="LEFT">id  bigint NN  PK &gt;0 </TD></TR><TR><TD PORT="order_id" ALIGN="LEFT">order_id  bigint NN  FK &gt;0 </TD></TR><TR><TD PORT="plan_id" ALIGN="LEFT">plan_id  bigint NN  FK &gt;0 </TD></TR><TR><TD PORT="number" ALIGN="LEFT">number  integer NN  &gt;0 </TD></TR><TR><TD PORT="engineer" ALIGN="LEFT">engineer  text NN  </TD></TR><TR><TD PORT="bios" ALIGN="LEFT">bios  text NN  </TD></TR><TR><TD PORT="bmc" ALIGN="LEFT">bmc  text NN  </TD></TR><TR><TD ALIGN="LEFT">UQ (order_id,number)</TD></TR></TABLE>>];
+components:model_id:w -> models:id:e;
+components [label=<<TABLE BORDER="1" COLOR="#56778B" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#D7E9F1"><B>components</B></TD></TR><TR><TD PORT="id" ALIGN="LEFT">id  bigint NN  PK &gt;0 </TD></TR><TR><TD PORT="serial" ALIGN="LEFT">serial  text NN  </TD></TR><TR><TD PORT="model_id" ALIGN="LEFT">model_id  bigint NN  FK &gt;0 </TD></TR><TR><TD ALIGN="LEFT">UQ (model_id,serial)</TD></TR></TABLE>>];
+run_components:run_id:w -> runs:id:e;
+run_components:component_id:w -> components:id:e;
+run_components [label=<<TABLE BORDER="1" COLOR="#56778B" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#D7E9F1"><B>run_components</B></TD></TR><TR><TD PORT="run_id" ALIGN="LEFT">run_id  bigint NN  PK FK &gt;0 </TD></TR><TR><TD PORT="component_id" ALIGN="LEFT">component_id  bigint NN  PK FK &gt;0 </TD></TR></TABLE>>];
+results:run_id:w -> runs:id:e;
+results:test_id:w -> tests:id:e;
+results [label=<<TABLE BORDER="1" COLOR="#56778B" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#D7E9F1"><B>results</B></TD></TR><TR><TD PORT="run_id" ALIGN="LEFT">run_id  bigint NN  PK FK &gt;0 </TD></TR><TR><TD PORT="test_id" ALIGN="LEFT">test_id  bigint NN  PK FK &gt;0 </TD></TR><TR><TD PORT="status" ALIGN="LEFT">status  text NN  pass,fail,pending </TD></TR><TR><TD PORT="log_ref" ALIGN="LEFT">log_ref  text NULL  </TD></TR><TR><TD PORT="parameters" ALIGN="LEFT">parameters  text NN  </TD></TR><TR><TD PORT="performed_at" ALIGN="LEFT">performed_at  timestamptz NULL  </TD></TR></TABLE>>];
+defects:run_id:w -> runs:id:e;
+defects [label=<<TABLE BORDER="1" COLOR="#56778B" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#D7E9F1"><B>defects</B></TD></TR><TR><TD PORT="id" ALIGN="LEFT">id  bigint NN  PK &gt;0 </TD></TR><TR><TD PORT="run_id" ALIGN="LEFT">run_id  bigint NN  FK &gt;0 </TD></TR><TR><TD PORT="description" ALIGN="LEFT">description  text NN  </TD></TR><TR><TD PORT="status" ALIGN="LEFT">status  text NN  open,closed </TD></TR></TABLE>>];
+}
