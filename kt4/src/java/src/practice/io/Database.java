@@ -2,6 +2,9 @@ package practice.io;
 
 import java.sql.*;
 import java.util.*;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import practice.model.DataSet;
 
 /** A single consistent snapshot for the KT3 domain layer. */
@@ -30,6 +33,13 @@ public final class Database {
                 while (rs.next()) {
                     Map<String, Object> row = new LinkedHashMap<>();
                     for (int i = 1; i <= fields.getColumnCount(); i++) {
+                        if (fields.getColumnName(i).equals("performed_at")) {
+                            OffsetDateTime time = rs.getObject(i, OffsetDateTime.class);
+                            row.put("performed_at", time == null ? "" : time
+                                    .atZoneSameInstant(ZoneId.of("Europe/Moscow"))
+                                    .format(DateTimeFormatter.ISO_OFFSET_DATE_TIME));
+                            continue;
+                        }
                         Object value = switch (fields.getColumnType(i)) {
                             case Types.INTEGER, Types.BIGINT -> rs.getBigDecimal(i).toBigIntegerExact();
                             default -> Objects.toString(rs.getString(i), "");
